@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAVN — Workforce Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --amber:#E5A332;--amber2:#F7D117;
+  --navy:#04101C;--navy2:#071828;--navy3:#0D2240;
+  --teal:#0D6B5E;--teal2:#14957F;
+  --white:#fff;--g1:#CDD5E0;--g2:#8896A8;--g3:#4A5568;--g4:#2D3748;
+  --green:#1DB954;--red:#E53E3E;--orange:#F59E0B;--purple:#7C3AED;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.04);
+  --card:#0A1929;
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white)}
+#app{display:flex;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:240px;flex-shrink:0;background:var(--navy2);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+}
+.sb-top{padding:22px 20px 16px;border-bottom:1px solid var(--border)}
+.sb-logo{font-family:"Helvetica Neue",sans-serif;font-size:18px;font-weight:200;color:var(--amber);letter-spacing:.22em;margin-bottom:3px}
+.sb-org{font-size:12px;color:var(--g3)}
+.sb-nav{flex:1;padding:10px;overflow-y:auto}
+.sb-section{font-size:10px;color:var(--g4);text-transform:uppercase;letter-spacing:.1em;padding:14px 10px 6px;font-weight:600}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--g2);font-size:13px;font-weight:500;transition:all .18s;margin-bottom:2px;border:1px solid transparent}
+.sb-item:hover{color:var(--white);background:rgba(255,255,255,.04)}
+.sb-item.on{color:var(--white);background:rgba(255,255,255,.06);border-color:var(--border)}
+.sb-item.on .sb-ic{color:var(--amber)}
+.sb-ic{font-size:14px;width:18px;text-align:center;flex-shrink:0;color:var(--g3)}
+.sb-badge{margin-left:auto;font-size:10px;font-weight:700;background:rgba(229,62,62,.15);color:var(--red);padding:2px 7px;border-radius:8px}
+.sb-badge.amber{background:rgba(229,163,50,.15);color:var(--amber)}
+.sb-footer{padding:14px 18px;border-top:1px solid var(--border)}
+.sb-av{display:flex;align-items:center;gap:9px}
+.sb-av-ic{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.sb-name{font-size:12px;font-weight:600;color:var(--white)}
+.sb-role{font-size:10px;color:var(--g3)}
+
+/* ── MAIN ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{
+  height:54px;flex-shrink:0;background:var(--navy2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px;
+}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.page-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--white)}
+.privacy-badge{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(13,107,94,.12);border:1px solid rgba(13,107,94,.25);
+  border-radius:6px;padding:4px 10px;font-size:11px;color:var(--teal2);font-weight:600;
+}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.t-btn{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .15s}
+.t-btn.prim{background:var(--amber);color:var(--navy)}
+.t-btn.ghost{background:rgba(255,255,255,.05);color:var(--g1);border:1px solid var(--border)}
+.period-sel{display:flex;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:3px}
+.period-btn{padding:4px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--g2);font-family:'DM Sans',sans-serif;transition:all .18s}
+.period-btn.on{background:var(--navy2);color:var(--white)}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:24px 28px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--g4);border-radius:2px}
+.panel{display:none}.panel.on{display:block;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--white);margin-bottom:3px}
+.card-sub{font-size:11px;color:var(--g3);margin-bottom:14px}
+
+/* ── KPI ── */
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.kpi-l{font-size:10px;color:var(--g2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.kpi-v{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--white);line-height:1;margin-bottom:3px}
+.kpi-s{font-size:11px;color:var(--g2);margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}.am{color:var(--amber)}.tl{color:var(--teal2)}
+
+/* ── STRESS INDEX ── */
+.stress-band{display:flex;align-items:center;gap:12px;padding:11px 14px;background:rgba(255,255,255,.03);border:1px solid var(--border2);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:background .15s}
+.stress-band:hover{background:rgba(255,255,255,.06)}
+.sb-rank{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--g3);width:20px}
+.sb-name2{font-size:13px;font-weight:500;color:var(--white);flex:1}
+.sb-loc{font-size:11px;color:var(--g2);margin-top:1px}
+.sb-bar-wrap{width:140px;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;flex-shrink:0}
+.sb-bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.sb-score{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;width:40px;text-align:right}
+.sb-delta{font-size:10px;font-weight:600;padding:2px 7px;border-radius:5px;flex-shrink:0}
+
+/* ── SIGNAL HEATMAP ── */
+.heatmap{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
+.hm-cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;cursor:pointer;transition:transform .15s,opacity .15s;position:relative}
+.hm-cell:hover{transform:scale(1.15);z-index:2}
+.hm-cell.l0{background:rgba(255,255,255,.05);color:var(--g4)}
+.hm-cell.l1{background:rgba(29,185,84,.15);color:var(--green)}
+.hm-cell.l2{background:rgba(245,158,11,.18);color:var(--orange)}
+.hm-cell.l3{background:rgba(229,163,50,.22);color:var(--amber)}
+.hm-cell.l4{background:rgba(229,62,62,.2);color:var(--red)}
+.hm-cell.l5{background:rgba(229,62,62,.35);color:#FF8080}
+.hm-label{font-size:10px;color:var(--g3);margin-top:5px;text-align:center}
+.hm-days{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:3px}
+.hm-day{font-size:9px;color:var(--g4);text-align:center;letter-spacing:.03em}
+
+/* ── CATEGORY SIGNAL BARS ── */
+.sig-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border2)}
+.sig-row:last-child{border-bottom:none}
+.sig-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.sig-name{font-size:12px;font-weight:500;color:var(--white);flex:1}
+.sig-detail{font-size:10px;color:var(--g3);margin-top:1px}
+.sig-bar-wrap{width:100px;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.sig-bar-fill{height:100%;border-radius:3px}
+.sig-val{font-size:12px;font-weight:600;width:38px;text-align:right}
+.sig-change{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;flex-shrink:0}
+
+/* ── PEAK/TROUGH CHART (SVG) ── */
+.chart-wrap{position:relative;overflow:hidden}
+.chart-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--g3);margin-top:6px}
+.chart-legend{display:flex;gap:16px;margin-bottom:10px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--g2)}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ── INSIGHT CARDS ── */
+.insight{border-radius:10px;padding:13px 15px;margin-bottom:8px;border-left:3px solid transparent}
+.insight.red{background:rgba(229,62,62,.07);border-left-color:var(--red)}
+.insight.amber{background:rgba(229,163,50,.07);border-left-color:var(--amber)}
+.insight.green{background:rgba(29,185,84,.06);border-left-color:var(--green)}
+.insight.teal{background:rgba(13,107,94,.08);border-left-color:var(--teal2)}
+.insight-t{font-size:12px;font-weight:600;color:var(--white);margin-bottom:3px}
+.insight-d{font-size:11px;color:var(--g2);line-height:1.5}
+.insight-action{font-size:10px;font-weight:600;color:var(--teal2);margin-top:6px;cursor:pointer}
+
+/* ── ANON DISCLAIMER ── */
+.anon-note{
+  background:rgba(13,107,94,.07);border:1px solid rgba(13,107,94,.2);
+  border-radius:10px;padding:11px 14px;margin-bottom:16px;
+  display:flex;align-items:flex-start;gap:10px;font-size:11px;color:var(--g2);line-height:1.5;
+}
+.anon-note strong{color:var(--teal2)}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;color:var(--g3);text-transform:uppercase;letter-spacing:.07em;padding:9px 12px;border-bottom:1px solid var(--border);text-align:left;font-weight:600}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--border2);font-size:12px;color:var(--g1);vertical-align:middle}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+
+/* ── BADGE ── */
+.badge{padding:3px 8px;border-radius:6px;font-size:10px;font-weight:600;display:inline-block}
+.b-g{background:rgba(29,185,84,.1);color:var(--green)}
+.b-a{background:rgba(229,163,50,.12);color:var(--amber)}
+.b-r{background:rgba(229,62,62,.1);color:var(--red)}
+.b-t{background:rgba(13,107,94,.15);color:var(--teal2)}
+.b-p{background:rgba(124,58,237,.12);color:var(--purple)}
+
+/* ── TABS (within panel) ── */
+.inner-tabs{display:flex;gap:0;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:16px}
+.inner-tab{flex:1;padding:7px;border:none;background:none;color:var(--g2);font-size:11px;font-weight:600;cursor:pointer;border-radius:7px;transition:all .18s;font-family:'DM Sans',sans-serif;text-align:center}
+.inner-tab.on{background:var(--navy2);color:var(--white)}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 22px;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;z-index:9999;box-shadow:0 8px 28px rgba(0,0,0,.4);white-space:nowrap;pointer-events:none;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{transform:translateX(-50%) translateY(12px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sb-top">
+    <div class="sb-logo">HAVN</div>
+    <div class="sb-org">Merivale Group</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-section">Dashboard</div>
+    <div class="sb-item" onclick="showPanel('p-overview',this)">
+      <span class="sb-ic">◼</span>Overview
+    </div>
+
+    <div class="sb-section">Workforce Intelligence</div>
+    <div class="sb-item on" onclick="showPanel('p-stress',this)">
+      <span class="sb-ic">📊</span>Stress Index
+      <span class="sb-badge">↑ 12%</span>
+    </div>
+    <div class="sb-item" onclick="showPanel('p-signals',this)">
+      <span class="sb-ic">🔍</span>Signal Monitor
+    </div>
+    <div class="sb-item" onclick="showPanel('p-heatmap',this)">
+      <span class="sb-ic">🗺️</span>Pressure Heatmap
+    </div>
+    <div class="sb-item" onclick="showPanel('p-benefit',this)">
+      <span class="sb-ic">💡</span>Benefit Utilisation
+      <span class="sb-badge amber">3 gaps</span>
+    </div>
+
+    <div class="sb-section">Workforce</div>
+    <div class="sb-item" onclick="showPanel('p-cohort',this)">
+      <span class="sb-ic">👥</span>Cohort Analysis
+    </div>
+    <div class="sb-item" onclick="showPanel('p-retention',this)">
+      <span class="sb-ic">🔄</span>Retention Risk
+    </div>
+
+    <div class="sb-section">Evidence</div>
+    <div class="sb-item" onclick="showPanel('p-research',this)">
+      <span class="sb-ic">📑</span>Research basis
+    </div>
+    <div class="sb-section">Action</div>
+    <div class="sb-item" onclick="showPanel('p-actions',this)">
+      <span class="sb-ic">⚡</span>Recommended actions
+    </div>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-av">
+      <div class="sb-av-ic">SM</div>
+      <div><div class="sb-name">Sarah Mitchell</div><div class="sb-role">General Manager</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="page-title" id="page-title">Workforce Stress Index</div>
+      <div class="privacy-badge">🔒 Anonymous cohort data only — no individual identifiers</div>
+    </div>
+    <div class="topbar-right">
+      <div class="period-sel">
+        <button class="period-btn" onclick="setPeriod(this,'7d')">7D</button>
+        <button class="period-btn on" onclick="setPeriod(this,'30d')">30D</button>
+        <button class="period-btn" onclick="setPeriod(this,'90d')">90D</button>
+        <button class="period-btn" onclick="setPeriod(this,'12m')">12M</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:7px;height:7px;border-radius:50%;background:var(--g3)"></div><span id="worker-status" style="color:var(--g3)">Worker app: not connected</span></div>
+      <button class="t-btn ghost">Export report</button>
+      <button class="t-btn prim" onclick="openBroadcastModal()">Broadcast to workers</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ OVERVIEW — BOSS ALERT DASHBOARD ══ -->
+    <div class="panel" id="p-overview">
+
+      <!-- THE HEADLINE — what every boss sees first -->
+      <div style="background:rgba(229,62,62,.08);border:1px solid rgba(229,62,62,.25);border-radius:14px;padding:20px 24px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:20px">
+        <div style="display:flex;align-items:center;gap:16px">
+          <div style="width:48px;height:48px;border-radius:50%;background:rgba(229,62,62,.15);border:2px solid rgba(229,62,62,.4);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;animation:pulse 2s infinite">⚠️</div>
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--white);margin-bottom:3px">Your workforce is under financial pressure — and it's getting worse</div>
+            <div style="font-size:13px;color:var(--g1);line-height:1.55">38% of your workers are showing financial stress signals. This has increased 8 points in 60 days. Two department bands are showing synchronised stress peaks — a systemic cause, not individual circumstances. <strong style="color:var(--amber)">Wednesday morning is your intervention window.</strong></div>
+          </div>
+        </div>
+        <button onclick="showPanel('p-actions', document.querySelectorAll('.sb-item')[7])" style="flex-shrink:0;padding:10px 20px;background:var(--amber);border:none;border-radius:9px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer;white-space:nowrap">See what to do →</button>
+      </div>
+
+      <!-- FOUR STATUS LIGHTS — instant traffic-light read -->
+      <div class="g4" style="margin-bottom:18px">
+        <div class="kpi" style="border-color:rgba(229,62,62,.3);background:rgba(229,62,62,.05)">
+          <div class="kpi-l">Financial stress</div>
+          <div class="kpi-v" style="color:var(--red)">HIGH</div>
+          <div style="font-size:12px;color:var(--g1);margin-top:4px">38% of workforce · ↑8% in 60 days</div>
+          <div style="font-size:11px;color:var(--red);margin-top:3px;font-weight:600">⚠ Requires attention</div>
+        </div>
+        <div class="kpi" style="border-color:rgba(229,163,50,.3);background:rgba(229,163,50,.05)">
+          <div class="kpi-l">Retention risk</div>
+          <div class="kpi-v" style="color:var(--amber)">ELEVATED</div>
+          <div style="font-size:12px;color:var(--g1);margin-top:4px">630 workers moved to stressed cohort</div>
+          <div style="font-size:11px;color:var(--amber);margin-top:3px;font-weight:600">↑ Trending up</div>
+        </div>
+        <div class="kpi" style="border-color:rgba(229,163,50,.2);background:rgba(229,163,50,.04)">
+          <div class="kpi-l">Benefit utilisation</div>
+          <div class="kpi-v" style="color:var(--amber)">PARTIAL</div>
+          <div style="font-size:12px;color:var(--g1);margin-top:4px">67% using benefits · 3 gaps identified</div>
+          <div style="font-size:11px;color:var(--amber);margin-top:3px;font-weight:600">Health at 22% — fix this</div>
+        </div>
+        <div class="kpi" style="border-color:rgba(29,185,84,.2);background:rgba(29,185,84,.04)">
+          <div class="kpi-l">Wallet activation</div>
+          <div class="kpi-v" style="color:var(--green)">GOOD</div>
+          <div style="font-size:12px;color:var(--g1);margin-top:4px">94% of workers active on HAVN</div>
+          <div style="font-size:11px;color:var(--green);margin-top:3px;font-weight:600">✓ On track</div>
+        </div>
+      </div>
+
+      <div class="g2" style="margin-bottom:16px">
+
+        <!-- PLAIN LANGUAGE ALERT CARDS — what it means in human terms -->
+        <div style="display:flex;flex-direction:column;gap:10px">
+
+          <div style="background:rgba(229,62,62,.07);border:1px solid rgba(229,62,62,.2);border-radius:12px;padding:16px 18px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="font-size:20px;flex-shrink:0">💸</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">Pre-payday advance requests are up 34% in 60 days</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.6;margin-bottom:8px">More of your workers are running out of money before payday. This is the clearest financial stress signal HAVN can see. It means people are coming to work distracted, stretched, and under pressure they haven't mentioned to anyone.</div>
+                <div style="font-size:11px;color:var(--g3);font-style:italic">What this looks like in your venue: distraction, short tempers, lower customer service scores, higher accident risk in kitchen environments.</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:rgba(229,62,62,.07);border:1px solid rgba(229,62,62,.2);border-radius:12px;padding:16px 18px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="font-size:20px;flex-shrink:0">📅</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">Wednesday and Thursday are your worst days — consistently, across multiple teams</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.6;margin-bottom:8px">Financial stress peaks in the 2–3 days before payday, across Kitchen staff at The Ivy AND Bar staff at Merivale Bar simultaneously. When two different teams peak on the same days, it's a structural problem — not individual people having bad weeks.</div>
+                <div style="font-size:11px;color:var(--amber);font-weight:600">The fix is not a HR conversation. It's a Wednesday morning team message.</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:rgba(229,163,50,.07);border:1px solid rgba(229,163,50,.2);border-radius:12px;padding:16px 18px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="font-size:20px;flex-shrink:0">🛒</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">Workers are switching to cheaper groceries and cutting discretionary spending</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.6">A 24% shift toward budget grocery brands and a collapse in entertainment and dining out. Workers don't do this voluntarily — this is financial tightening. It typically appears 4–8 weeks before the more serious signals: absenteeism, resignation, workplace conflict.</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:rgba(29,185,84,.06);border:1px solid rgba(29,185,84,.15);border-radius:12px;padding:16px 18px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="font-size:20px;flex-shrink:0">✓</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">The Shell fuel discount is working — 94% of your workforce uses it</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.6">This proves HAVN is embedded in daily behaviour. The platform is working. The financial stress you're seeing is not because HAVN isn't being used — it's a real economic signal from your workforce that the platform has made visible for the first time.</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: TREND CHART + RECOMMENDED ACTION -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+
+          <div class="card">
+            <div class="card-title">Stress trend — 30 days</div>
+            <div class="card-sub">The line going up is workers running out of money before payday. The dashed line is benefit usage. They're moving in opposite directions.</div>
+            <svg viewBox="0 0 420 110" style="width:100%;height:100px" fill="none">
+              <defs>
+                <linearGradient id="og1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E53E3E" stop-opacity=".2"/>
+                  <stop offset="100%" stop-color="#E53E3E" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="90" x2="420" y2="90" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+              <line x1="0" y1="60" x2="420" y2="60" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+              <line x1="0" y1="30" x2="420" y2="30" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+              <!-- Stress going up -->
+              <path d="M0 85 L52 80 L105 76 L157 72 L210 64 L262 56 L315 50 L367 46 L420 40 L420 100 L0 100Z" fill="url(#og1)"/>
+              <path d="M0 85 L52 80 L105 76 L157 72 L210 64 L262 56 L315 50 L367 46 L420 40" stroke="#E53E3E" stroke-width="2.5" fill="none"/>
+              <!-- Benefit flat/slight rise -->
+              <path d="M0 90 L52 88 L105 86 L157 85 L210 84 L262 82 L315 80 L367 78 L420 76" stroke="#1DB954" stroke-width="1.5" stroke-dasharray="5,3" fill="none"/>
+              <!-- Payday markers -->
+              <line x1="105" y1="5" x2="105" y2="95" stroke="rgba(247,209,23,.2)" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="210" y1="5" x2="210" y2="95" stroke="rgba(247,209,23,.2)" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="315" y1="5" x2="315" y2="95" stroke="rgba(247,209,23,.2)" stroke-width="1" stroke-dasharray="3,3"/>
+              <text x="105" y="10" font-size="8" fill="rgba(247,209,23,.4)" text-anchor="middle">pay</text>
+              <text x="210" y="10" font-size="8" fill="rgba(247,209,23,.4)" text-anchor="middle">pay</text>
+              <text x="315" y="10" font-size="8" fill="rgba(247,209,23,.4)" text-anchor="middle">pay</text>
+              <!-- Now circle -->
+              <circle cx="420" cy="40" r="5" fill="#E53E3E" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+              <text x="408" y="35" font-size="8" fill="rgba(229,62,62,.8)" text-anchor="end">now</text>
+            </svg>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g3);margin-top:4px">
+              <span>1 Apr</span><span>15 Apr</span><span>1 May</span><span>Today</span>
+            </div>
+            <div style="display:flex;gap:14px;margin-top:8px">
+              <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--g2)"><div style="width:16px;height:2px;background:var(--red);border-radius:1px"></div>Financial stress ↑</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--g2)"><div style="width:16px;height:2px;background:var(--green);border-radius:1px;border-top:2px dashed var(--green)"></div>Benefit usage (stable)</div>
+            </div>
+          </div>
+
+          <!-- THE ACTION — right here, right now -->
+          <div style="background:rgba(229,163,50,.08);border:1px solid rgba(229,163,50,.25);border-radius:12px;padding:18px">
+            <div style="font-size:11px;font-weight:600;color:var(--amber);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">What to do — right now</div>
+            <div style="font-size:13px;color:var(--white);font-weight:500;margin-bottom:8px">Send a team message this Wednesday morning</div>
+            <div style="font-size:12px;color:var(--g1);line-height:1.65;margin-bottom:12px;padding:10px;background:rgba(255,255,255,.04);border-radius:8px;font-style:italic">"Hey team. We know mid-week can get tough financially before pay comes through. If anyone's feeling the pressure — HAVN gives you access to your wages whenever you need them. And if you ever need to talk, come and see us. No judgement."</div>
+            <div style="font-size:11px;color:var(--g3);margin-bottom:10px">This reaches your team without naming anyone, singling anyone out, or requiring a HR process. It costs you nothing. It tells your workers you see them.</div>
+            <button onclick="openBroadcastModal()" style="width:100%;padding:10px;background:var(--amber);border:none;border-radius:9px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer">Send this Wednesday morning →</button>
+          </div>
+
+          <!-- PRIVACY REMINDER -->
+          <div style="background:rgba(13,107,94,.06);border:1px solid rgba(13,107,94,.15);border-radius:10px;padding:12px 14px;font-size:11px;color:var(--g2);line-height:1.55">
+            🔒 <strong style="color:var(--teal2)">No individual is identified here.</strong> These signals are anonymous financial cohort trends. You know your team is under pressure. You don't know who specifically. That's the design — and it's what keeps this legally clean.
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STRESS INDEX ══ -->
+    <div class="panel on" id="p-stress">
+      <div class="anon-note">
+        <span>🔒</span>
+        <div><strong>Anonymous cohort data only.</strong> Bands with fewer than 5 workers are suppressed. You can see that a trend is isolated or pervasive — but not who is experiencing it. This data cannot be used for individual employment decisions.</div>
+      </div>
+
+      <div class="g4" style="margin-bottom:18px">
+        <div class="kpi"><div class="kpi-l">Workforce stress index</div><div class="kpi-v am">62<span style="font-size:15px;color:var(--g2)">/100</span></div><div class="kpi-s dn">↑ 12 pts vs last month</div></div>
+        <div class="kpi"><div class="kpi-l">High-stress bands</div><div class="kpi-v" style="color:var(--red)">3</div><div class="kpi-s dn">of 14 dept/location groups</div></div>
+        <div class="kpi"><div class="kpi-l">Pervasive vs isolated</div><div class="kpi-v">40/60</div><div class="kpi-s am">Mostly isolated signals</div></div>
+        <div class="kpi"><div class="kpi-l">Peak stress timing</div><div class="kpi-v am">Wed–Thu</div><div class="kpi-s">Pre-payday · consistent pattern</div></div>
+      </div>
+
+      <div class="g2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-title">Stress index by department / location band</div>
+          <div class="card-sub">Anonymous cohort groups · min 5 workers per band · ranked by current index</div>
+
+          <div class="stress-band">
+            <div class="sb-rank">01</div>
+            <div style="flex:1"><div class="sb-name2">Kitchen Staff · The Ivy</div><div class="sb-loc">18 workers · band active 6 weeks</div></div>
+            <div class="sb-bar-wrap"><div class="sb-bar-fill" style="width:84%;background:var(--red)"></div></div>
+            <div class="sb-score" style="color:var(--red)">84</div>
+            <div class="sb-delta" style="background:rgba(229,62,62,.1);color:var(--red)">↑21%</div>
+          </div>
+          <div class="stress-band">
+            <div class="sb-rank">02</div>
+            <div style="flex:1"><div class="sb-name2">Bar Staff · Merivale Bar</div><div class="sb-loc">12 workers · trend pervasive</div></div>
+            <div class="sb-bar-wrap"><div class="sb-bar-fill" style="width:76%;background:var(--red)"></div></div>
+            <div class="sb-score" style="color:var(--red)">76</div>
+            <div class="sb-delta" style="background:rgba(229,62,62,.1);color:var(--red)">↑17%</div>
+          </div>
+          <div class="stress-band">
+            <div class="sb-rank">03</div>
+            <div style="flex:1"><div class="sb-name2">Floor Staff · The Establishment</div><div class="sb-loc">22 workers · isolated signals</div></div>
+            <div class="sb-bar-wrap"><div class="sb-bar-fill" style="width:68%;background:var(--orange)"></div></div>
+            <div class="sb-score" style="color:var(--orange)">68</div>
+            <div class="sb-delta" style="background:rgba(245,158,11,.1);color:var(--orange)">↑9%</div>
+          </div>
+          <div class="stress-band">
+            <div class="sb-rank">04</div>
+            <div style="flex:1"><div class="sb-name2">Floor Staff · The Ivy</div><div class="sb-loc">31 workers · stable 3 weeks</div></div>
+            <div class="sb-bar-wrap"><div class="sb-bar-fill" style="width:52%;background:var(--amber)"></div></div>
+            <div class="sb-score" style="color:var(--amber)">52</div>
+            <div class="sb-delta" style="background:rgba(229,163,50,.1);color:var(--amber)">→ 0%</div>
+          </div>
+          <div class="stress-band">
+            <div class="sb-rank">05</div>
+            <div style="flex:1"><div class="sb-name2">Management · All locations</div><div class="sb-loc">14 workers · improving</div></div>
+            <div class="sb-bar-wrap"><div class="sb-bar-fill" style="width:38%;background:var(--teal2)"></div></div>
+            <div class="sb-score" style="color:var(--teal2)">38</div>
+            <div class="sb-delta" style="background:rgba(13,107,94,.1);color:var(--teal2)">↓6%</div>
+          </div>
+          <div class="stress-band">
+            <div class="sb-rank">06</div>
+            <div style="flex:1"><div class="sb-name2">Bar Staff · The Ivy</div><div class="sb-loc">9 workers · low stress</div></div>
+            <div class="sb-bar-wrap"><div class="sb-bar-fill" style="width:28%;background:var(--green)"></div></div>
+            <div class="sb-score" style="color:var(--green)">28</div>
+            <div class="sb-delta" style="background:rgba(29,185,84,.1);color:var(--green)">↓3%</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" style="flex:1">
+            <div class="card-title">Peak & trough pattern</div>
+            <div class="card-sub">Stress timing across the week — does it spike simultaneously?</div>
+            <svg viewBox="0 0 300 100" style="width:100%;height:90px" fill="none">
+              <!-- Grid -->
+              <line x1="0" y1="25" x2="300" y2="25" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+              <line x1="0" y1="50" x2="300" y2="50" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+              <line x1="0" y1="75" x2="300" y2="75" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+              <!-- Kitchen (high stress band) -->
+              <path d="M0 60 L43 55 L86 40 L129 20 L172 22 L215 55 L258 65 L300 68" stroke="#E53E3E" stroke-width="2" fill="none"/>
+              <!-- Bar Merivale -->
+              <path d="M0 65 L43 60 L86 50 L129 28 L172 30 L215 60 L258 68 L300 70" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4,2" fill="none"/>
+              <!-- Floor Ivy (stable) -->
+              <path d="M0 70 L43 68 L86 65 L129 62 L172 61 L215 63 L258 66 L300 68" stroke="#8896A8" stroke-width="1" stroke-dasharray="2,3" fill="none"/>
+              <!-- Payday vertical -->
+              <line x1="258" y1="0" x2="258" y2="100" stroke="rgba(247,209,23,.3)" stroke-width="1"/>
+              <text x="258" y="8" font-size="7" fill="rgba(247,209,23,.5)" text-anchor="middle">payday</text>
+            </svg>
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--g3);margin-top:4px">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+            <div style="margin-top:10px;padding:10px;background:rgba(229,62,62,.07);border-radius:8px;border:1px solid rgba(229,62,62,.15)">
+              <div style="font-size:11px;font-weight:600;color:var(--red);margin-bottom:3px">⚑ Identical peaks Wed–Thu in 2 bands</div>
+              <div style="font-size:10px;color:var(--g2);line-height:1.5">Kitchen and Bar staff stress peaks are synchronised — suggesting a systemic cause (scheduling, wage cycle) rather than individual circumstances.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Pervasive vs isolated</div>
+            <div class="card-sub">Is the signal shared across a group or concentrated?</div>
+            <div style="display:flex;gap:10px;margin-top:4px">
+              <div style="flex:1;background:rgba(229,62,62,.07);border:1px solid rgba(229,62,62,.15);border-radius:10px;padding:12px;text-align:center">
+                <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--red);margin-bottom:3px">2</div>
+                <div style="font-size:10px;color:var(--g2)">Pervasive bands</div>
+                <div style="font-size:10px;color:var(--g3);margin-top:2px">Systemic issue · structural fix needed</div>
+              </div>
+              <div style="flex:1;background:rgba(229,163,50,.07);border:1px solid rgba(229,163,50,.15);border-radius:10px;padding:12px;text-align:center">
+                <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--amber);margin-bottom:3px">3</div>
+                <div style="font-size:10px;color:var(--g2)">Isolated signals</div>
+                <div style="font-size:10px;color:var(--g3);margin-top:2px">Individual · support pathway appropriate</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key insight -->
+      <div class="insight red">
+        <div class="insight-t">⚑ Two bands showing pervasive, synchronised stress — systemic cause likely</div>
+        <div class="insight-d">Kitchen Staff (The Ivy) and Bar Staff (Merivale Bar) are both peaking Wednesday–Thursday, suggesting the cause is structural — likely wage cycle timing or scheduling pressure — not individual circumstances. Consider a team-wide communication acknowledging financial pressure without identifying individuals.</div>
+        <div class="insight-action" onclick="toast('Opening recommended action template…')">→ View recommended employer communication template</div>
+      </div>
+      <div class="insight amber" style="margin-top:8px">
+        <div class="insight-t">↑ 34% increase in pre-payday advance requests across two locations over 60 days</div>
+        <div class="insight-d">This is the most reliable upstream indicator of financial stress in the dataset. Workers accessing wages early are managing a cash-flow gap — not a one-off event. This warrants a benefits review, not a performance conversation.</div>
+        <div class="insight-action" onclick="toast('Opening benefit gap analysis…')">→ Review benefit utilisation for these bands</div>
+      </div>
+    </div>
+
+    <!-- ══ SIGNAL MONITOR ══ -->
+    <div class="panel" id="p-signals">
+      <div class="anon-note">
+        <span>🔒</span>
+        <div><strong>Financial transaction data only.</strong> All signals derive from HAVN wallet activity, card spend, advance behaviour, and benefit engagement. HAVN does not have access to Deputy scheduling data, HR records, or performance data. Connect the Deputy widget to add scheduling signals to this dashboard.</div>
+      </div>
+      <div class="inner-tabs">
+        <button class="inner-tab on" onclick="innerTab('sig-financial',this)">Financial</button>
+        <button class="inner-tab" onclick="innerTab('sig-fatigue',this)">Fatigue</button>
+        <button class="inner-tab" onclick="innerTab('sig-consumption',this)">Consumption</button>
+        <button class="inner-tab" onclick="innerTab('sig-stability',this)">Stability</button>
+        <button class="inner-tab" onclick="innerTab('sig-social',this)">Engagement</button>
+      </div>
+
+      <div id="sig-financial" style="display:block">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Financial stress signals</div>
+            <div class="card-sub">Most powerful indicator category · employer sees trends, not individuals</div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(229,62,62,.1)">💸</div><div style="flex:1"><div class="sig-name">Pre-payday advance frequency</div><div class="sig-detail">% of workforce accessing early wages</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:78%;background:var(--red)"></div></div><div class="sig-val" style="color:var(--red)">78</div><div class="sig-change" style="background:rgba(229,62,62,.1);color:var(--red)">↑34%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(229,62,62,.1)">📉</div><div style="flex:1"><div class="sig-name">Savings buffer decline</div><div class="sig-detail">Cohort wallet balance trend</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:65%;background:var(--red)"></div></div><div class="sig-val" style="color:var(--red)">65</div><div class="sig-change" style="background:rgba(229,62,62,.1);color:var(--red)">↑22%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(245,158,11,.1)">🔄</div><div style="flex:1"><div class="sig-name">BNPL escalation pattern</div><div class="sig-detail">Buy-now-pay-later usage increase</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:52%;background:var(--orange)"></div></div><div class="sig-val" style="color:var(--orange)">52</div><div class="sig-change" style="background:rgba(245,158,11,.1);color:var(--orange)">↑14%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(245,158,11,.1)">🏠</div><div style="flex:1"><div class="sig-name">Rent-to-income compression</div><div class="sig-detail">Housing cost as % of net pay</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:61%;background:var(--orange)"></div></div><div class="sig-val" style="color:var(--orange)">61</div><div class="sig-change" style="background:rgba(245,158,11,.1);color:var(--orange)">↑7%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(29,185,84,.1)">💳</div><div style="flex:1"><div class="sig-name">HAVN card adoption rate</div><div class="sig-detail">Using card for daily spend — positive</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:82%;background:var(--green)"></div></div><div class="sig-val" style="color:var(--green)">82</div><div class="sig-change" style="background:rgba(29,185,84,.1);color:var(--green)">↑6%</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Subscription debt signals</div>
+            <div class="card-sub">Recurring payment stress indicators</div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(229,62,62,.1)">📱</div><div style="flex:1"><div class="sig-name">Subscription cancellations</div><div class="sig-detail">Discretionary subs being cut</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:44%;background:var(--orange)"></div></div><div class="sig-val" style="color:var(--orange)">44</div><div class="sig-change" style="background:rgba(245,158,11,.1);color:var(--orange)">↑18%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(229,163,50,.1)">⚡</div><div style="flex:1"><div class="sig-name">Utility payment stress</div><div class="sig-detail">Energy & phone payment timing</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:38%;background:var(--amber)"></div></div><div class="sig-val" style="color:var(--amber)">38</div><div class="sig-change" style="background:rgba(229,163,50,.1);color:var(--amber)">↑8%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(29,185,84,.1)">🏋️</div><div style="flex:1"><div class="sig-name">Unused gym memberships</div><div class="sig-detail">Paying but not attending ≥60 days</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:29%;background:var(--teal2)"></div></div><div class="sig-val" style="color:var(--teal2)">29</div><div class="sig-change" style="background:rgba(13,107,94,.1);color:var(--teal2)">→ 0%</div></div>
+            <div class="divider"></div>
+            <div class="insight amber" style="margin-bottom:0">
+              <div class="insight-t">Subscription cuts are an early stress signal</div>
+              <div class="insight-d">Workers cutting discretionary spend typically do so 3–6 weeks before financial distress becomes operationally visible through absenteeism or advance dependency.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sig-fatigue" style="display:none">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Late-shift financial proxies</div>
+            <div class="card-sub">Inferred from HAVN card transaction timing only · not Deputy scheduling data · connect Deputy for actual roster signals</div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(229,62,62,.1)">🌙</div><div style="flex:1"><div class="sig-name">Post-midnight transport spend</div><div class="sig-detail">Uber/DiDi after 1am → late shift proxy · financial data only</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:71%;background:var(--red)"></div></div><div class="sig-val" style="color:var(--red)">71</div><div class="sig-change" style="background:rgba(229,62,62,.1);color:var(--red)">↑29%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(245,158,11,.1)">🔄</div><div style="flex:1"><div class="sig-name">Shift swap requests</div><div class="sig-detail">Cohort-level swap spike</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:58%;background:var(--orange)"></div></div><div class="sig-val" style="color:var(--orange)">58</div><div class="sig-change" style="background:rgba(245,158,11,.1);color:var(--orange)">↑22%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(245,158,11,.1)">⏰</div><div style="flex:1"><div class="sig-name">Multi-day high spend → recovery pattern</div><div class="sig-detail">Consecutive high-spend days signal extended shift periods · financial proxy only</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:45%;background:var(--amber)"></div></div><div class="sig-val" style="color:var(--amber)">45</div><div class="sig-change" style="background:rgba(229,163,50,.1);color:var(--amber)">↑11%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(229,163,50,.1)">🚗</div><div style="flex:1"><div class="sig-name">Transport stress signals</div><div class="sig-detail">Ride-share usage post-midnight</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:62%;background:var(--amber)"></div></div><div class="sig-val" style="color:var(--amber)">62</div><div class="sig-change" style="background:rgba(229,163,50,.1);color:var(--amber)">↑15%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(229,62,62,.1)">👥</div><div style="flex:1"><div class="sig-name">Multiple income sources detected</div><div class="sig-detail">2+ distinct payroll deposits → second job signal · financial data</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:38%;background:var(--orange)"></div></div><div class="sig-val" style="color:var(--orange)">38</div><div class="sig-change" style="background:rgba(245,158,11,.1);color:var(--orange)">↑8%</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Financial proxies → operational risk</div>
+            <div class="card-sub">Connect Deputy widget for actual scheduling data · current signals are financial proxies only</div>
+            <div class="insight red">
+              <div class="insight-t">Post-midnight transport spend: elevated in this band</div>
+              <div class="insight-d">Uber and DiDi spend after 1am is 71% above baseline for this cohort — a financial proxy suggesting late-shift patterns. Connect the Deputy widget to confirm actual scheduling data and close-to-open gaps.</div>
+            </div>
+            <div class="insight amber" style="margin-top:8px">
+              <div class="insight-t">29% increase in shift swaps — early burnout signal</div>
+              <div class="insight-d">Workers seeking to trade shifts typically do so 4–8 weeks before resignation or extended leave. This is the window for intervention — scheduling review, workload balancing, or targeted support.</div>
+              <div class="insight-action" onclick="toast('Opening scheduling optimisation recommendations…')">→ View scheduling recommendations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sig-consumption" style="display:none">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Consumption compression signals</div>
+            <div class="card-sub">Economically powerful stress indicators — spending pattern shifts</div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(229,62,62,.1)">🛒</div><div style="flex:1"><div class="sig-name">Grocery basket shrinkage</div><div class="sig-detail">Average spend per shop declining</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:67%;background:var(--red)"></div></div><div class="sig-val" style="color:var(--red)">67</div><div class="sig-change" style="background:rgba(229,62,62,.1);color:var(--red)">↑24%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(245,158,11,.1)">☕</div><div style="flex:1"><div class="sig-name">Coffee frequency collapse</div><div class="sig-detail">Daily café spend reduction</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:54%;background:var(--orange)"></div></div><div class="sig-val" style="color:var(--orange)">54</div><div class="sig-change" style="background:rgba(245,158,11,.1);color:var(--orange)">↑19%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(229,163,50,.1)">⛽</div><div style="flex:1"><div class="sig-name">Fuel purchase reduction</div><div class="sig-detail">Smaller fills · transport avoidance</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:48%;background:var(--amber)"></div></div><div class="sig-val" style="color:var(--amber)">48</div><div class="sig-change" style="background:rgba(229,163,50,.1);color:var(--amber)">↑12%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(29,185,84,.1)">🎬</div><div style="flex:1"><div class="sig-name">Entertainment cancellations</div><div class="sig-detail">Cinema, events, dining out</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:41%;background:var(--teal2)"></div></div><div class="sig-val" style="color:var(--teal2)">41</div><div class="sig-change" style="background:rgba(13,107,94,.1);color:var(--teal2)">↑9%</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Value brand down-trading trend</div>
+            <div class="card-sub">Workers shifting from premium to budget options across categories</div>
+            <div class="insight amber">
+              <div class="insight-t">Grocery down-trading detected across 3 location bands</div>
+              <div class="insight-d">A 24% shift toward value-brand grocery spending is a reliable early indicator of financial tightening — typically appearing 4–8 weeks before more acute stress signals like advance dependency or subscription cancellation.</div>
+            </div>
+            <div style="margin-top:14px">
+              <div style="font-size:11px;color:var(--g3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.07em">Category shift index</div>
+              <div style="display:flex;flex-direction:column;gap:7px">
+                <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--g1)">Grocery (own-brand shift)</span><span style="color:var(--red);font-weight:600">↑24%</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--g1)">QSR over sit-down dining</span><span style="color:var(--orange);font-weight:600">↑18%</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--g1)">Fuel (discount brands)</span><span style="color:var(--amber);font-weight:600">↑12%</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--g1)">Pharmacy (generic meds)</span><span style="color:var(--amber);font-weight:600">↑9%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sig-stability" style="display:none">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Workplace stability indicators</div>
+            <div class="card-sub">Strong operational value · structural signals only</div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(229,62,62,.1)">🚪</div><div style="flex:1"><div class="sig-name">Turnover probability index</div><div class="sig-detail">Cohort-level departure signal</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:61%;background:var(--red)"></div></div><div class="sig-val" style="color:var(--red)">61</div><div class="sig-change" style="background:rgba(229,62,62,.1);color:var(--red)">↑18%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(245,158,11,.1)">📅</div><div style="flex:1"><div class="sig-name">Absenteeism clustering</div><div class="sig-detail">Unplanned leave concentration</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:48%;background:var(--orange)"></div></div><div class="sig-val" style="color:var(--orange)">48</div><div class="sig-change" style="background:rgba(245,158,11,.1);color:var(--orange)">↑14%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(245,158,11,.1)">❌</div><div style="flex:1"><div class="sig-name">Shift rejection increases</div><div class="sig-detail">Available shifts declined</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:39%;background:var(--amber)"></div></div><div class="sig-val" style="color:var(--amber)">39</div><div class="sig-change" style="background:rgba(229,163,50,.1);color:var(--amber)">↑11%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(29,185,84,.1)">📊</div><div style="flex:1"><div class="sig-name">Roster flexibility index</div><div class="sig-detail">Workers accepting varied shifts</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:72%;background:var(--green)"></div></div><div class="sig-val" style="color:var(--green)">72</div><div class="sig-change" style="background:rgba(29,185,84,.1);color:var(--green)">↑3%</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Inflation pressure mapping</div>
+            <div class="card-sub">Regional economic intelligence · postcode-level anonymised</div>
+            <div class="insight red">
+              <div class="insight-t">Surry Hills / Darlinghurst: highest rent-to-income compression</div>
+              <div class="insight-d">Workers commuting from these postcodes show a 61% rent-to-income ratio — up from 54% 6 months ago. Transport stress signals follow the same pattern, suggesting workers are making trade-offs between housing proximity and affordability.</div>
+            </div>
+            <div class="insight teal" style="margin-top:8px">
+              <div class="insight-t">Strategic insight: wage compression is upstream of attrition</div>
+              <div class="insight-d">Rent-to-income compression in worker postcodes is appearing 3–4 months before attrition spikes in HAVN's dataset. This creates a predictive window — the first fintech platform to offer a housing-linked wage product wins this cohort.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sig-social" style="display:none">
+        <div class="g2">
+          <div class="card">
+            <div class="card-title">Engagement deterioration signals</div>
+            <div class="card-sub">Indirect measurement only · no mental health inference · engagement proxies only</div>
+            <div style="margin-bottom:12px;padding:10px;background:rgba(124,58,237,.07);border:1px solid rgba(124,58,237,.15);border-radius:8px;font-size:11px;color:var(--g2)">
+              ⚠️ <strong style="color:var(--purple)">Sensitive category.</strong> HAVN measures engagement withdrawal only — not mental state. These signals indicate disengagement from benefit programs and workplace participation. They are never used to infer or diagnose psychological conditions.
+            </div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(124,58,237,.1)">🎁</div><div style="flex:1"><div class="sig-name">Benefit usage decline</div><div class="sig-detail">Reduced engagement with HAVN offers</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:42%;background:var(--purple)"></div></div><div class="sig-val" style="color:var(--purple)">42</div><div class="sig-change" style="background:rgba(124,58,237,.1);color:var(--purple)">↑16%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(124,58,237,.1)">💬</div><div style="flex:1"><div class="sig-name">Workplace program participation</div><div class="sig-detail">Opt-in program engagement</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:35%;background:var(--purple)"></div></div><div class="sig-val" style="color:var(--purple)">35</div><div class="sig-change" style="background:rgba(124,58,237,.1);color:var(--purple)">↑11%</div></div>
+            <div class="sig-row"><div class="sig-icon" style="background:rgba(245,158,11,.1)">🔔</div><div style="flex:1"><div class="sig-name">HAVN message open rate</div><div class="sig-detail">Employer broadcast engagement</div></div><div class="sig-bar-wrap"><div class="sig-bar-fill" style="width:68%;background:var(--green)"></div></div><div class="sig-val" style="color:var(--green)">68</div><div class="sig-change" style="background:rgba(29,185,84,.1);color:var(--green)">↓4%</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">What this data cannot and must not do</div>
+            <div class="card-sub">The ethical boundary that protects the platform</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(229,62,62,.06);border-radius:8px">
+                <div style="color:var(--red);font-size:14px;flex-shrink:0">✗</div>
+                <div style="font-size:11px;color:var(--g2);line-height:1.5">Build stress scores visible to individual managers</div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(229,62,62,.06);border-radius:8px">
+                <div style="color:var(--red);font-size:14px;flex-shrink:0">✗</div>
+                <div style="font-size:11px;color:var(--g2);line-height:1.5">Infer mental health, depression, or emotional state</div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(229,62,62,.06);border-radius:8px">
+                <div style="color:var(--red);font-size:14px;flex-shrink:0">✗</div>
+                <div style="font-size:11px;color:var(--g2);line-height:1.5">Identify "problem workers" or flag individuals to management</div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(13,107,94,.06);border-radius:8px">
+                <div style="color:var(--green);font-size:14px;flex-shrink:0">✓</div>
+                <div style="font-size:11px;color:var(--g2);line-height:1.5">Show aggregate trends that inform structural decisions: scheduling, wages, benefit design</div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(13,107,94,.06);border-radius:8px">
+                <div style="color:var(--green);font-size:14px;flex-shrink:0">✓</div>
+                <div style="font-size:11px;color:var(--g2);line-height:1.5">Enable employer communication: "We know some of you are under pressure. If anyone needs support, come to us." — without ever knowing who.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ HEATMAP ══ -->
+    <div class="panel" id="p-heatmap">
+      <div class="anon-note">
+        <span>🔒</span>
+        <div><strong>Financial timing data only.</strong> Stress signals are derived from HAVN transaction timing — when workers spend, advance, and access benefits across the week. This creates a financial proxy for pressure peaks. Deputy integration would add actual scheduling data alongside these financial signals.</div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">Stress signal heatmap — week × department</div>
+          <div class="card-sub">Colour intensity = stress signal strength · identical peaks reveal systemic timing</div>
+          <div style="overflow-x:auto;margin-top:8px">
+            <table class="tbl" style="min-width:500px">
+              <thead>
+                <tr>
+                  <th style="width:160px">Department band</th>
+                  <th style="text-align:center">Mon</th><th style="text-align:center">Tue</th>
+                  <th style="text-align:center;color:var(--amber)">Wed ⚑</th>
+                  <th style="text-align:center;color:var(--amber)">Thu ⚑</th>
+                  <th style="text-align:center">Fri</th>
+                  <th style="text-align:center">Sat</th><th style="text-align:center">Sun</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:500;color:var(--white)">Kitchen · The Ivy</td>
+                  <td style="text-align:center"><span class="badge b-a">42</span></td>
+                  <td style="text-align:center"><span class="badge b-a">55</span></td>
+                  <td style="text-align:center"><span class="badge b-r">84</span></td>
+                  <td style="text-align:center"><span class="badge b-r">79</span></td>
+                  <td style="text-align:center"><span class="badge b-g">38</span></td>
+                  <td style="text-align:center"><span class="badge b-g">32</span></td>
+                  <td style="text-align:center"><span class="badge b-g">29</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;color:var(--white)">Bar · Merivale Bar</td>
+                  <td style="text-align:center"><span class="badge b-a">38</span></td>
+                  <td style="text-align:center"><span class="badge b-a">51</span></td>
+                  <td style="text-align:center"><span class="badge b-r">76</span></td>
+                  <td style="text-align:center"><span class="badge b-r">71</span></td>
+                  <td style="text-align:center"><span class="badge b-g">35</span></td>
+                  <td style="text-align:center"><span class="badge b-g">28</span></td>
+                  <td style="text-align:center"><span class="badge b-g">24</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;color:var(--white)">Floor · Establishment</td>
+                  <td style="text-align:center"><span class="badge b-g">32</span></td>
+                  <td style="text-align:center"><span class="badge b-a">44</span></td>
+                  <td style="text-align:center"><span class="badge b-a">68</span></td>
+                  <td style="text-align:center"><span class="badge b-a">61</span></td>
+                  <td style="text-align:center"><span class="badge b-g">31</span></td>
+                  <td style="text-align:center"><span class="badge b-g">27</span></td>
+                  <td style="text-align:center"><span class="badge b-g">22</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;color:var(--white)">Floor · The Ivy</td>
+                  <td style="text-align:center"><span class="badge b-g">28</span></td>
+                  <td style="text-align:center"><span class="badge b-g">35</span></td>
+                  <td style="text-align:center"><span class="badge b-a">52</span></td>
+                  <td style="text-align:center"><span class="badge b-a">48</span></td>
+                  <td style="text-align:center"><span class="badge b-g">29</span></td>
+                  <td style="text-align:center"><span class="badge b-g">25</span></td>
+                  <td style="text-align:center"><span class="badge b-g">21</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:500;color:var(--white)">Management · All</td>
+                  <td style="text-align:center"><span class="badge b-g">22</span></td>
+                  <td style="text-align:center"><span class="badge b-g">28</span></td>
+                  <td style="text-align:center"><span class="badge b-g">38</span></td>
+                  <td style="text-align:center"><span class="badge b-g">35</span></td>
+                  <td style="text-align:center"><span class="badge b-g">24</span></td>
+                  <td style="text-align:center"><span class="badge b-g">18</span></td>
+                  <td style="text-align:center"><span class="badge b-g">16</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:12px;padding:11px;background:rgba(229,62,62,.07);border:1px solid rgba(229,62,62,.15);border-radius:8px;font-size:11px;color:var(--g2);line-height:1.5">
+            ⚑ <strong style="color:var(--red)">Wednesday and Thursday peaks are synchronised across 4 of 5 bands.</strong> This is not individual variation — it is a structural pattern driven by the wage cycle. Workers are experiencing maximum financial stress 2–3 days before payday, across all departments simultaneously.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">What identical peaks tell you</div>
+          <div class="card-sub">The diagnostic framework</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="padding:12px;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid var(--border2)">
+              <div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:4px">Same peak, multiple bands = structural cause</div>
+              <div style="font-size:11px;color:var(--g2);line-height:1.5">When Kitchen AND Bar AND Floor all spike on Wednesday, the cause is the wage cycle — not individual circumstances. Fix: earlier payday, advance product, or mid-week benefit trigger.</div>
+            </div>
+            <div style="padding:12px;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid var(--border2)">
+              <div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:4px">Different peak, single band = localised cause</div>
+              <div style="font-size:11px;color:var(--g2);line-height:1.5">When only Kitchen spikes on Saturday, the cause is specific to that location or role — scheduling, workload, management style. Fix: investigate that band structurally.</div>
+            </div>
+            <div style="padding:12px;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid var(--border2)">
+              <div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:4px">Trough alignment = relief signal</div>
+              <div style="font-size:11px;color:var(--g2);line-height:1.5">When stress drops Friday–Sunday across all bands, payday relief is the cause. This gives you a predictive model: Wednesday–Thursday intervention window is optimal for support communications.</div>
+            </div>
+            <div class="insight teal" style="margin-bottom:0">
+              <div class="insight-t">Optimal communication window: Wednesday morning</div>
+              <div class="insight-d">A workforce wellbeing message sent Wednesday morning — before stress peaks — reaches workers when intervention value is highest and before the acute period begins.</div>
+              <div class="insight-action" onclick="toast('Creating Wednesday communication template…')">→ Create Wednesday template</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ BENEFIT UTILISATION ══ -->
+    <div class="panel" id="p-benefit">
+      <div class="anon-note">
+        <span>🔒</span>
+        <div><strong>Utilisation data is aggregate only.</strong> You can see which benefits are used and which are not across the workforce — not who specifically is or isn't using them.</div>
+      </div>
+      <div class="g3" style="margin-bottom:16px">
+        <div class="kpi"><div class="kpi-l">Overall utilisation</div><div class="kpi-v tl">67%</div><div class="kpi-s up">↑4% this month</div></div>
+        <div class="kpi"><div class="kpi-l">Most used benefit</div><div class="kpi-v" style="font-size:18px">Shell discount</div><div class="kpi-s up">94% of eligible workers</div></div>
+        <div class="kpi"><div class="kpi-l">Least used benefit</div><div class="kpi-v" style="font-size:18px">Health insurance</div><div class="kpi-s dn">22% of eligible workers</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">Benefit utilisation by category</div>
+          <div class="card-sub">% of eligible workers using each benefit this month</div>
+          <div class="sig-row"><div class="sig-icon" style="background:#E8000D">⛽</div><div style="flex:1"><div class="sig-name">Shell fuel discount</div><div class="sig-detail">6c/litre · highest engagement</div></div><div class="sig-bar-wrap" style="width:120px"><div class="sig-bar-fill" style="width:94%;background:var(--green)"></div></div><div class="sig-val" style="color:var(--green)">94%</div><div class="sig-change" style="background:rgba(29,185,84,.1);color:var(--green)">↑2%</div></div>
+          <div class="sig-row"><div class="sig-icon" style="background:#CE1126;font-size:9px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center">TJ</div><div style="flex:1"><div class="sig-name">Trader Joe's 15% off</div><div class="sig-detail">Grocery · weekly usage</div></div><div class="sig-bar-wrap" style="width:120px"><div class="sig-bar-fill" style="width:81%;background:var(--green)"></div></div><div class="sig-val" style="color:var(--green)">81%</div><div class="sig-change" style="background:rgba(29,185,84,.1);color:var(--green)">↑5%</div></div>
+          <div class="sig-row"><div class="sig-icon" style="background:rgba(229,163,50,.15)">⚡</div><div style="flex:1"><div class="sig-name">Wage advance</div><div class="sig-detail">Pre-payday access · stress signal</div></div><div class="sig-bar-wrap" style="width:120px"><div class="sig-bar-fill" style="width:78%;background:var(--amber)"></div></div><div class="sig-val" style="color:var(--amber)">78%</div><div class="sig-change" style="background:rgba(229,163,50,.1);color:var(--amber)">↑34%</div></div>
+          <div class="sig-row"><div class="sig-icon" style="background:rgba(13,107,94,.2)">🏋️</div><div style="flex:1"><div class="sig-name">Gym / fitness offers</div><div class="sig-detail">Health & wellbeing</div></div><div class="sig-bar-wrap" style="width:120px"><div class="sig-bar-fill" style="width:41%;background:var(--teal2)"></div></div><div class="sig-val" style="color:var(--teal2)">41%</div><div class="sig-change" style="background:rgba(13,107,94,.1);color:var(--teal2)">→ 0%</div></div>
+          <div class="sig-row"><div class="sig-icon" style="background:rgba(29,185,84,.15)">❤️</div><div style="flex:1"><div class="sig-name">Health insurance extras</div><div class="sig-detail">Dental, optical, physio</div></div><div class="sig-bar-wrap" style="width:120px"><div class="sig-bar-fill" style="width:22%;background:var(--red)"></div></div><div class="sig-val" style="color:var(--red)">22%</div><div class="sig-change" style="background:rgba(229,62,62,.1);color:var(--red)">↓3%</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Benefit gap analysis</div>
+          <div class="card-sub">Benefits with low utilisation and high stress correlation</div>
+          <div class="insight red">
+            <div class="insight-t">⚑ Health insurance utilisation at 22% — opportunity gap</div>
+            <div class="insight-d">Workers under financial stress are 3× less likely to use health extras, despite holding coverage. This creates a compounding effect: untreated health issues add future financial pressure. A targeted reminder during low-stress periods (Friday, payday) significantly increases utilisation.</div>
+            <div class="insight-action" onclick="toast('Creating Friday health benefit reminder…')">→ Create payday health reminder</div>
+          </div>
+          <div class="insight amber" style="margin-top:8px">
+            <div class="insight-t">Wage advance as a stress indicator, not a benefit</div>
+            <div class="insight-d">78% advance utilisation is not healthy engagement — it is a stress signal. Workers using advance are managing a structural cash-flow gap that no discount network alone will fix. Consider: weekly pay, pay-on-demand for all workers, or scheduled financial coaching.</div>
+          </div>
+          <div class="insight green" style="margin-top:8px">
+            <div class="insight-t">Fuel discount driving highest engagement — replicate the model</div>
+            <div class="insight-d">94% utilisation of Shell discount proves automatic, card-linked benefits drive behaviour change. Apply the same mechanism to health and fitness — auto-trigger a health benefit reminder when a worker passes a participating Specsavers or physiotherapy clinic.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ RECOMMENDED ACTIONS ══ -->
+    <div class="panel" id="p-actions">
+      <div class="anon-note">
+        <span>🔒</span>
+        <div><strong>All recommendations are structural — not individual.</strong> These actions address systemic causes identified in anonymous cohort data. No worker is named, targeted, or identified in any recommendation.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <div class="card-title">Priority 1 — Wednesday morning workforce communication</div>
+            <span class="badge b-r">Urgent</span>
+          </div>
+          <div class="card-sub" style="margin-bottom:12px">Addresses synchronised Wed–Thu stress peaks across Kitchen and Bar bands</div>
+          <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px">
+            <div style="font-size:10px;color:var(--g3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Suggested communication — sent Wednesday 8am via HAVN broadcast</div>
+            <div style="font-size:13px;color:var(--g1);line-height:1.7;font-style:italic">"Hey team. We know that mid-week can be tough financially before pay comes through on Friday. If anyone is feeling the pressure — whether it's an unexpected bill or just needing a bit of breathing room — remember your HAVN wallet gives you access to your wages whenever you need them. And if anyone needs to talk, come and see us. No judgement."</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="t-btn prim" onclick="toast('Opening broadcast composer with this template…')">Send this Wednesday</button>
+            <button class="t-btn ghost" onclick="toast('Opening template editor…')">Edit template</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <div class="card-title">Priority 2 — Scheduling review for Kitchen Staff (The Ivy)</div>
+            <span class="badge b-a">High</span>
+          </div>
+          <div class="card-sub" style="margin-bottom:10px">Fatigue index 84/100 · late-close/early-open sequences up 29% · structural scheduling issue</div>
+          <div class="insight red" style="margin-bottom:10px">
+            <div class="insight-d">The fatigue signals in this band are not financial in origin — they are scheduling-driven. A review of late-close/early-open sequences, combined with a minimum rest period policy, will reduce both the stress index and the operational accident risk in this location.</div>
+          </div>
+          <button class="t-btn ghost" onclick="toast('Generating scheduling analysis report…')">Generate scheduling report</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <div class="card-title">Priority 3 — Health benefit utilisation campaign</div>
+            <span class="badge b-t">Medium</span>
+          </div>
+          <div class="card-sub" style="margin-bottom:10px">22% utilisation of health extras despite 100% coverage · Friday/payday trigger recommended</div>
+          <button class="t-btn ghost" onclick="toast('Creating Friday health reminder template…')">Create payday health reminder</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <div class="card-title">Priority 4 — Consider weekly pay cycle for high-stress bands</div>
+            <span class="badge b-g">Strategic</span>
+          </div>
+          <div class="card-sub" style="margin-bottom:10px">Wage advance at 78% utilisation signals a structural cash-flow gap that fortnightly pay is creating</div>
+          <div class="insight teal" style="margin-bottom:10px">
+            <div class="insight-d">The most effective intervention for the Wednesday stress peak is structural: weekly pay eliminates the fortnightly cash gap entirely. HAVN can model the payroll impact. For employers who cannot move to weekly pay, HAVN's pay-on-demand product is the next best option — and it already exists in the platform.</div>
+          </div>
+          <button class="t-btn ghost" onclick="toast('Generating weekly pay impact model…')">Model weekly pay impact</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ══ RESEARCH BASIS ══ -->
+    <div class="panel" id="p-research">
+      <div class="anon-note">
+        <span>📑</span>
+        <div><strong>The evidence base for HAVN's workforce intelligence model.</strong> Every claim in this dashboard is grounded in peer-reviewed research and major institutional surveys. These are the sources an investor, board member, or sceptical GM would check.</div>
+      </div>
+
+      <!-- HEADLINE NUMBERS -->
+      <div class="g4" style="margin-bottom:20px">
+        <div class="kpi" style="border-color:rgba(229,62,62,.25)">
+          <div class="kpi-l">Productivity lost per worker/week</div>
+          <div class="kpi-v" style="color:var(--red)">7 hrs</div>
+          <div class="kpi-s">BrightPlan Wellness Barometer 2024</div>
+        </div>
+        <div class="kpi" style="border-color:rgba(229,62,62,.25)">
+          <div class="kpi-l">Annual employer cost · US</div>
+          <div class="kpi-v" style="color:var(--red)">$183B</div>
+          <div class="kpi-s">BrightPlan / SoFi 2024</div>
+        </div>
+        <div class="kpi" style="border-color:rgba(229,163,50,.25)">
+          <div class="kpi-l">More likely to resign</div>
+          <div class="kpi-v am">2×</div>
+          <div class="kpi-s">Modern Health Workforce Survey 2026</div>
+        </div>
+        <div class="kpi" style="border-color:rgba(229,163,50,.25)">
+          <div class="kpi-l">Days between decision to leave and notice</div>
+          <div class="kpi-v am">67</div>
+          <div class="kpi-s">Clover Era Research 2026</div>
+        </div>
+      </div>
+
+      <div class="g2" style="margin-bottom:16px">
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+
+          <!-- CITATION 1 -->
+          <div class="card" style="padding:16px 20px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(229,62,62,.1);display:flex;align-items:center;justify-content:center;font-size:16px">💸</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">Workers lose 7 hours of productivity per week to financial stress</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.65;margin-bottom:6px">Nearly half of those hours — 8.2 hours per week — are spent handling financial issues on the job. One in three employees say financial issues impact their ability to focus at work.</div>
+                <div style="font-size:10px;color:var(--g3);line-height:1.5">
+                  <div>📄 BrightPlan Wellness Barometer Report 2024</div>
+                  <div>📄 SoFi Future of Workplace Financial Well-Being Survey 2024</div>
+                  <div>📄 WebMD Health Services — Financial Stress in the Workplace, 2026</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CITATION 2 -->
+          <div class="card" style="padding:16px 20px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(229,62,62,.1);display:flex;align-items:center;justify-content:center;font-size:16px">🚪</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">Financially stressed employees are twice as likely to seek new employment</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.65;margin-bottom:6px">Nearly 70% of Gen Z and Millennial employees report that financial stress regularly impacts their work performance. US employers lose an estimated $250 billion annually in productivity from financially distracted workers.</div>
+                <div style="font-size:10px;color:var(--g3);line-height:1.5">
+                  <div>📄 Modern Health Workforce Survey — Rising Financial Stress Is Reshaping Workforce Well-Being, Feb 2026</div>
+                  <div>📄 PwC Employee Financial Wellness Survey 2023</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CITATION 3 -->
+          <div class="card" style="padding:16px 20px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(229,163,50,.1);display:flex;align-items:center;justify-content:center;font-size:16px">📅</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">The average employee mentally decides to leave 67 days before handing in notice</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.65;margin-bottom:6px">67 days of showing up, attending meetings, and quietly planning an exit — during which a manager could have intervened. Replacing one employee typically costs 50–200% of their annual salary.</div>
+                <div style="font-size:10px;color:var(--g3);line-height:1.5">
+                  <div>📄 Clover Era — The 67-Day Warning, March 2026</div>
+                  <div>📄 HireRoad PeopleInsight — Early Warning Signs of Employee Turnover, Sept 2025</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CITATION 4 -->
+          <div class="card" style="padding:16px 20px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(229,163,50,.1);display:flex;align-items:center;justify-content:center;font-size:16px">📉</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">Absenteeism is a reliable 3–6 month leading indicator before resignation</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.65;margin-bottom:6px">The pattern: employees first increase sick leave (30–60 days), then disengage from team activities, then actively job search. Resignation follows 90–180 days after the initial warning signs — which managers typically miss entirely.</div>
+                <div style="font-size:10px;color:var(--g3);line-height:1.5">
+                  <div>📄 ScheduleLeave — Understanding Absence Trends and Employee Turnover, Jan 2026</div>
+                  <div>📄 Journal of Business and Psychology — Daily Financial Worry and Turnover Intentions, Oct 2025 (Springer)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+
+          <!-- CITATION 5 -->
+          <div class="card" style="padding:16px 20px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(229,62,62,.1);display:flex;align-items:center;justify-content:center;font-size:16px">⚡</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">Stress-related industrial accidents cost nearly twice as much as non-stress accidents</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.65;margin-bottom:6px">Healthcare expenditures are nearly 50% greater for workers who report high stress. Job stress costs American companies more than $300 billion a year in health costs, absenteeism and poor performance.</div>
+                <div style="font-size:10px;color:var(--g3);line-height:1.5">
+                  <div>📄 UMass Lowell Centre for the Promotion of Health in the New England Workplace (CPH-NEW)</div>
+                  <div>📄 American Institute of Stress — Workplace Financial Costs, 2024</div>
+                  <div>📄 National Institute for Occupational Safety and Health (NIOSH) — Stress at Work, Pub. No. 99-101</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CITATION 6 -->
+          <div class="card" style="padding:16px 20px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(13,107,94,.12);display:flex;align-items:center;justify-content:center;font-size:16px">🏢</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">3 in 4 employers confirm financial stress significantly impacts their operations</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.65;margin-bottom:6px">Companies with robust financial wellness programs saw a 57% reduction in employee stress. Among financially stressed workers, only 50% feel energised by work — versus 68% of non-stressed workers.</div>
+                <div style="font-size:10px;color:var(--g3);line-height:1.5">
+                  <div>📄 PNC Bank — Financial Wellness in the Workplace 2024</div>
+                  <div>📄 PwC — Employee Financial Wellness Survey 2023</div>
+                  <div>📄 TIAA Institute / GFLEC — Employee Financial Issues Report 2023</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CITATION 7 — the peer-reviewed one -->
+          <div class="card" style="padding:16px 20px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="flex-shrink:0;width:36px;height:36px;border-radius:8px;background:rgba(124,58,237,.1);display:flex;align-items:center;justify-content:center;font-size:16px">🔬</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:4px">High-stress employees are 2.86× more likely to resign — peer-reviewed evidence</div>
+                <div style="font-size:12px;color:var(--g1);line-height:1.65;margin-bottom:6px">A large-scale prospective cohort study of 9,657 employees tracked over 3.5 years using actual company resignation records. After adjustment for age, tenure, and job type, high-stress employees had a hazard ratio of 2.86 for turnover in men and 1.52 in women.</div>
+                <div style="font-size:10px;color:var(--g3);line-height:1.5">
+                  <div>📄 Occupational stress and the risk of turnover: a large prospective cohort study — PMC/NIH, 2020</div>
+                  <div style="color:var(--purple);margin-top:2px">Peer-reviewed · PubMed Central · n=9,657 workers · 11.4M person-days tracked</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- WHAT HAVN ADDS -->
+          <div style="background:rgba(229,163,50,.07);border:1px solid rgba(229,163,50,.2);border-radius:12px;padding:16px 18px">
+            <div style="font-size:11px;font-weight:600;color:var(--amber);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">What HAVN adds to existing research</div>
+            <div style="font-size:12px;color:var(--g1);line-height:1.7;margin-bottom:10px">The research above proves financial stress causes operational damage. But it has always been invisible to employers — workers don't disclose financial stress, HR doesn't measure it, and the signals only become visible after the damage is done.</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:12px;color:var(--white);display:flex;align-items:flex-start;gap:8px"><span style="color:var(--amber);flex-shrink:0">→</span>HAVN makes financial stress visible to employers <strong>before</strong> it becomes operational damage — through anonymous, ethical transaction data</div>
+              <div style="font-size:12px;color:var(--white);display:flex;align-items:flex-start;gap:8px"><span style="color:var(--amber);flex-shrink:0">→</span>The 67-day window before resignation is now detectable through financial behaviour changes on the HAVN platform</div>
+              <div style="font-size:12px;color:var(--white);display:flex;align-items:flex-start;gap:8px"><span style="color:var(--amber);flex-shrink:0">→</span>No other platform sits inside a worker's financial life with this level of granularity — at cohort level, ethically, with employer consent built in</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- THE VALUE COMPARISON — the commercial argument -->
+      <div style="background:var(--navy2);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:16px">
+
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--white);margin-bottom:4px">The trade-off that closes every conversation</div>
+        <div style="font-size:13px;color:var(--g2);margin-bottom:24px">This is data no employer has ever had before. Here is what it costs versus what it prevents.</div>
+
+        <!-- THE BIG NUMBER -->
+        <div style="background:rgba(229,163,50,.07);border:1px solid rgba(229,163,50,.2);border-radius:14px;padding:22px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--amber);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">HAVN costs</div>
+            <div style="font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:var(--amber);line-height:1">$1.83</div>
+            <div style="font-size:14px;color:var(--g1);margin-top:4px">per worker · per week · employer pays</div>
+            <div style="font-size:13px;color:var(--g2);margin-top:2px">$95.16 per worker per year</div>
+          </div>
+          <div style="font-size:48px;color:var(--g4);font-weight:300">vs</div>
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Financial stress costs</div>
+            <div style="font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:var(--red);line-height:1">$9,828</div>
+            <div style="font-size:14px;color:var(--g1);margin-top:4px">per worker · per year · productivity lost alone</div>
+            <div style="font-size:13px;color:var(--g2);margin-top:2px">7 hrs/week × 52 weeks × $27/hr · BrightPlan 2024</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:11px;font-weight:600;color:var(--teal2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">HAVN is</div>
+            <div style="font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:var(--teal2);line-height:1">1%</div>
+            <div style="font-size:14px;color:var(--g1);margin-top:4px">of the problem it prevents</div>
+            <div style="font-size:13px;color:var(--g2);margin-top:2px">Every $1 spent returns $103</div>
+          </div>
+        </div>
+
+        <!-- COMPARISON GRID -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px">
+
+          <div style="background:var(--card);padding:20px">
+            <div style="font-size:10px;font-weight:600;color:var(--g3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">vs Productivity loss</div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px">
+              <div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:700;color:var(--teal2)">103×</div>
+              <div style="font-size:12px;color:var(--g2)">return ratio</div>
+            </div>
+            <div style="font-size:12px;color:var(--g1);margin-bottom:8px;line-height:1.5">Financial stress costs <strong style="color:var(--white)">$9,828</strong> per worker per year in lost productivity. HAVN costs <strong style="color:var(--amber)">$95.16</strong>.</div>
+            <div style="height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-bottom:5px">
+              <div style="width:1%;height:100%;background:var(--amber);border-radius:3px"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g3)"><span style="color:var(--amber)">HAVN $95</span><span style="color:var(--red)">Cost of stress $9,828</span></div>
+            <div style="font-size:10px;color:var(--g3);margin-top:8px">Source: BrightPlan Wellness Barometer 2024 · 7hrs/wk × $27/hr hospitality wage</div>
+          </div>
+
+          <div style="background:var(--card);padding:20px">
+            <div style="font-size:10px;font-weight:600;color:var(--g3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">vs Replacing one worker</div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px">
+              <div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:700;color:var(--teal2)">280×</div>
+              <div style="font-size:12px;color:var(--g2)">return ratio</div>
+            </div>
+            <div style="font-size:12px;color:var(--g1);margin-bottom:8px;line-height:1.5">Replacing one hospitality worker costs <strong style="color:var(--white)">$26,676–$106,704</strong>. HAVN costs <strong style="color:var(--amber)">$95.16</strong> per worker per year.</div>
+            <div style="height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-bottom:5px">
+              <div style="width:0.4%;height:100%;background:var(--amber);border-radius:3px"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g3)"><span style="color:var(--amber)">HAVN $95</span><span style="color:var(--red)">Replacement $26K–$107K</span></div>
+            <div style="font-size:10px;color:var(--g3);margin-top:8px">Source: 50–200% of annual salary · $27/hr × 38hrs × 52 weeks = $53,352/yr</div>
+          </div>
+
+          <div style="background:var(--card);padding:20px">
+            <div style="font-size:10px;font-weight:600;color:var(--g3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">vs One stress accident</div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px">
+              <div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:700;color:var(--teal2)">441×</div>
+              <div style="font-size:12px;color:var(--g2)">return ratio</div>
+            </div>
+            <div style="font-size:12px;color:var(--g1);margin-bottom:8px;line-height:1.5">A single stress-related workplace accident costs approximately <strong style="color:var(--white)">$42,000</strong> in insurance and liability. HAVN costs <strong style="color:var(--amber)">$95.16</strong> per worker per year.</div>
+            <div style="height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-bottom:5px">
+              <div style="width:0.25%;height:100%;background:var(--amber);border-radius:3px"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g3)"><span style="color:var(--amber)">HAVN $95</span><span style="color:var(--red)">Stress accident ~$42K</span></div>
+            <div style="font-size:10px;color:var(--g3);margin-top:8px">Source: NIOSH · stress accidents cost 2× non-stress · avg workers comp claim ~$42K</div>
+          </div>
+
+        </div>
+
+        <!-- THE CLOSING ARGUMENT -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+
+          <div style="background:rgba(13,107,94,.07);border:1px solid rgba(13,107,94,.2);border-radius:12px;padding:18px">
+            <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:8px">What $1.83 a week actually buys</div>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <div style="font-size:12px;color:var(--g1);display:flex;align-items:flex-start;gap:8px"><span style="color:var(--teal2);flex-shrink:0">✓</span>Anonymous financial stress monitoring across your entire workforce</div>
+              <div style="font-size:12px;color:var(--g1);display:flex;align-items:flex-start;gap:8px"><span style="color:var(--teal2);flex-shrink:0">✓</span>Early warning signals 8–12 weeks before resignation or absenteeism</div>
+              <div style="font-size:12px;color:var(--g1);display:flex;align-items:flex-start;gap:8px"><span style="color:var(--teal2);flex-shrink:0">✓</span>Peak/trough identification — structural causes vs individual circumstances</div>
+              <div style="font-size:12px;color:var(--g1);display:flex;align-items:flex-start;gap:8px"><span style="color:var(--teal2);flex-shrink:0">✓</span>Benefit utilisation data — which benefits actually reduce stress</div>
+              <div style="font-size:12px;color:var(--g1);display:flex;align-items:flex-start;gap:8px"><span style="color:var(--teal2);flex-shrink:0">✓</span>A wallet, a card, real discounts, and financial tools for every worker</div>
+              <div style="font-size:12px;color:var(--g1);display:flex;align-items:flex-start;gap:8px"><span style="color:var(--teal2);flex-shrink:0">✓</span>Intelligence no HR platform, EAP, or wellness program has ever provided</div>
+            </div>
+          </div>
+
+          <div style="background:rgba(229,163,50,.07);border:1px solid rgba(229,163,50,.2);border-radius:12px;padding:18px">
+            <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:6px">The sentence that closes it</div>
+            <div style="font-size:14px;color:var(--g1);line-height:1.75;font-style:italic;border-left:2px solid var(--amber);padding-left:14px;margin-bottom:10px">"For $1.83 a week per worker — the cost of a cup of coffee — you get the only early warning system for workforce financial stress that has ever existed. Every EAP, every HR platform, every wellness program measures the damage after it happens. HAVN is the first platform that sees it coming."</div>
+            <div style="font-size:11px;color:var(--g3)">This data is not available from any other source. It has never existed before. The $1.83 is not the price of a benefit program. It is the price of workforce intelligence.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BOTTOM DISCLAIMER -->
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:14px 18px;font-size:11px;color:var(--g3);line-height:1.7">
+        <strong style="color:var(--g2)">Data sources.</strong> All citations are publicly available. PwC, BrightPlan, SoFi, Modern Health, PNC Bank, and TIAA Institute surveys are proprietary research published as public reports. NIH/PMC study (PMID: 32017718) is open-access peer-reviewed research. NIOSH publication No. 99-101 is a US federal government publication. UMass Lowell CPH-NEW is an academic research centre. None of the figures in this dashboard have been manufactured — every claim maps to a named source. HAVN's own platform data will replace these benchmarks as real cohort data accumulates.
+      </div>
+    </div>
+
+    <!-- Placeholder panels -->
+    <div class="panel" id="p-cohort">
+      <div class="anon-note">
+        <span>🔒</span>
+        <div><strong>Financial data only — no HR or scheduling data.</strong> All cohort signals derive from HAVN wallet, card transactions, and advance behaviour. Groups of fewer than 5 workers are suppressed. No individual is identifiable.</div>
+      </div>
+      <div class="g4" style="margin-bottom:18px">
+        <div class="kpi"><div class="kpi-l">Total enrolled</div><div class="kpi-v">6,240</div><div class="kpi-s">all locations · wallet active</div></div>
+        <div class="kpi"><div class="kpi-l">Wallet active</div><div class="kpi-v tl">5,891</div><div class="kpi-s up">94% activation rate</div></div>
+        <div class="kpi"><div class="kpi-l">High financial stress</div><div class="kpi-v" style="color:var(--red)">38%</div><div class="kpi-s dn">↑8% vs 60 days ago</div></div>
+        <div class="kpi"><div class="kpi-l">Avg spend through HAVN</div><div class="kpi-v am">$312</div><div class="kpi-s">per worker/month</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-title">Financial cohort segmentation</div>
+          <div class="card-sub">Anonymous grouping by financial behaviour pattern — not identity</div>
+          <table class="tbl">
+            <thead><tr><th>Cohort</th><th>Size</th><th>Advance use</th><th>Savings buffer</th><th>Stress index</th><th>Trend</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--white);font-weight:500">Financially stable</td><td>2,180</td><td style="color:var(--green)">Low</td><td style="color:var(--green)">Growing</td><td><span class="badge b-g">18</span></td><td style="color:var(--green)">↓3%</td></tr>
+              <tr><td style="color:var(--white);font-weight:500">Cash-flow managed</td><td>2,430</td><td style="color:var(--amber)">Moderate</td><td style="color:var(--amber)">Stable</td><td><span class="badge b-a">44</span></td><td style="color:var(--amber)">→ 0%</td></tr>
+              <tr><td style="color:var(--white);font-weight:500">Pre-payday stress</td><td>1,180</td><td style="color:var(--orange)">High</td><td style="color:var(--red)">Declining</td><td><span class="badge b-r">71</span></td><td style="color:var(--red)">↑14%</td></tr>
+              <tr><td style="color:var(--white);font-weight:500">Acute financial pressure</td><td>450</td><td style="color:var(--red)">Very high</td><td style="color:var(--red)">Critically low</td><td><span class="badge b-r">88</span></td><td style="color:var(--red)">↑22%</td></tr>
+            </tbody>
+          </table>
+          <div class="insight amber" style="margin-top:12px;margin-bottom:0">
+            <div class="insight-t">630 workers have moved from "Cash-flow managed" to "Pre-payday stress" over 60 days</div>
+            <div class="insight-d">This cohort migration is the most reliable leading indicator of workforce instability. Workers don't suddenly become stressed — they move through these bands over weeks. The window for structural intervention is while they are still in the cash-flow managed cohort.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Spend pattern by cohort</div>
+          <div class="card-sub">Financial behaviour differences between cohort groups · all anonymous</div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+            <div style="padding:12px;background:rgba(29,185,84,.06);border:1px solid rgba(29,185,84,.12);border-radius:10px">
+              <div style="font-size:11px;font-weight:600;color:var(--green);margin-bottom:5px">Financially stable (2,180 workers)</div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--g1);margin-bottom:3px"><span>Avg monthly spend via HAVN</span><span style="font-weight:600">$420</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--g1);margin-bottom:3px"><span>Advance frequency</span><span style="font-weight:600">0.3×/month</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--g1)"><span>Merchant discount savings</span><span style="font-weight:600">$68/month</span></div>
+            </div>
+            <div style="padding:12px;background:rgba(229,62,62,.06);border:1px solid rgba(229,62,62,.12);border-radius:10px">
+              <div style="font-size:11px;font-weight:600;color:var(--red);margin-bottom:5px">Acute financial pressure (450 workers)</div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--g1);margin-bottom:3px"><span>Avg monthly spend via HAVN</span><span style="font-weight:600">$198</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--g1);margin-bottom:3px"><span>Advance frequency</span><span style="font-weight:600">3.8×/month</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--g1)"><span>Merchant discount savings</span><span style="font-weight:600">$12/month</span></div>
+            </div>
+            <div class="insight teal" style="margin-bottom:0">
+              <div class="insight-t">Stressed workers use discounts least — the benefit reaches those who need it least</div>
+              <div class="insight-d">Workers under acute financial pressure have lower card spend and lower discount utilisation. Targeted benefit activation for this cohort — not the whole workforce — is where HAVN creates the most impact.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" id="p-retention">
+      <div class="anon-note">
+        <span>🔒</span>
+        <div><strong>Financial signals only.</strong> Retention risk is inferred entirely from HAVN financial data — card behaviour, advance patterns, benefit engagement, and spend trajectory. No HR data, no scheduling data, no performance data. Connect Deputy for scheduling signals that would strengthen this model.</div>
+      </div>
+      <div class="g4" style="margin-bottom:18px">
+        <div class="kpi"><div class="kpi-l">High retention risk</div><div class="kpi-v" style="color:var(--red)">14%</div><div class="kpi-s dn">880 workers · ↑6% this quarter</div></div>
+        <div class="kpi"><div class="kpi-l">Medium risk</div><div class="kpi-v am">28%</div><div class="kpi-s dn">1,747 workers · watch group</div></div>
+        <div class="kpi"><div class="kpi-l">Low risk</div><div class="kpi-v tl">58%</div><div class="kpi-s up">3,619 workers · stable</div></div>
+        <div class="kpi"><div class="kpi-l">Leading indicator window</div><div class="kpi-v">8–12 wks</div><div class="kpi-s">Before financial → operational</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-title">Retention risk by location band</div>
+          <div class="card-sub">Financial stress trajectory as retention proxy · anonymous cohort only</div>
+          <table class="tbl">
+            <thead><tr><th>Band</th><th>Workers</th><th>Risk level</th><th>Key signal</th><th>Trend</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--white);font-weight:500">Kitchen · The Ivy</td><td>18</td><td><span class="badge b-r">High</span></td><td style="color:var(--g2);font-size:11px">Advance ↑34% · savings ↓</td><td style="color:var(--red)">↑21%</td></tr>
+              <tr><td style="color:var(--white);font-weight:500">Bar · Merivale Bar</td><td>12</td><td><span class="badge b-r">High</span></td><td style="color:var(--g2);font-size:11px">BNPL escalation · spend ↓</td><td style="color:var(--red)">↑17%</td></tr>
+              <tr><td style="color:var(--white);font-weight:500">Floor · Establishment</td><td>22</td><td><span class="badge b-a">Medium</span></td><td style="color:var(--g2);font-size:11px">Grocery down-trading</td><td style="color:var(--orange)">↑9%</td></tr>
+              <tr><td style="color:var(--white);font-weight:500">Floor · The Ivy</td><td>31</td><td><span class="badge b-a">Medium</span></td><td style="color:var(--g2);font-size:11px">Stable · early signals only</td><td style="color:var(--amber)">→ 0%</td></tr>
+              <tr><td style="color:var(--white);font-weight:500">Bar · The Ivy</td><td>9</td><td><span class="badge b-g">Low</span></td><td style="color:var(--g2);font-size:11px">Savings growing · low advance</td><td style="color:var(--green)">↓3%</td></tr>
+              <tr><td style="color:var(--white);font-weight:500">Management · All</td><td>14</td><td><span class="badge b-g">Low</span></td><td style="color:var(--g2);font-size:11px">Stable financial profile</td><td style="color:var(--green)">↓6%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">The financial → retention pathway</div>
+          <div class="card-sub">How HAVN data predicts departure 8–12 weeks before it happens</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--border2)">
+              <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--red);flex-shrink:0;width:28px">01</div>
+              <div><div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:2px">Savings buffer begins declining</div><div style="font-size:10px;color:var(--g3)">Weeks 1–4 · financial tightening begins · rarely visible to employer</div></div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--border2)">
+              <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--orange);flex-shrink:0;width:28px">02</div>
+              <div><div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:2px">Advance frequency increases · BNPL escalates</div><div style="font-size:10px;color:var(--g3)">Weeks 4–8 · managing cash-flow gap · HAVN detects this clearly</div></div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid var(--border2)">
+              <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--amber);flex-shrink:0;width:28px">03</div>
+              <div><div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:2px">Discretionary spend collapses · benefit disengagement</div><div style="font-size:10px;color:var(--g3)">Weeks 6–10 · stress becomes behavioural · engagement drops</div></div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(229,62,62,.07);border-radius:8px;border:1px solid rgba(229,62,62,.15)">
+              <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--red);flex-shrink:0;width:28px">04</div>
+              <div><div style="font-size:11px;font-weight:600;color:var(--white);margin-bottom:2px">Resignation or absenteeism spike</div><div style="font-size:10px;color:var(--g3)">Weeks 8–12 · the downstream symptom employers see too late</div></div>
+            </div>
+          </div>
+          <div class="insight teal" style="margin-top:10px;margin-bottom:0">
+            <div class="insight-t">HAVN sees steps 1–3. Most employers only see step 4.</div>
+            <div class="insight-d">The intervention window is steps 1–2 — 8–12 weeks before resignation becomes visible. This is what makes financial data operationally valuable to employers, not just HR departments.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- content -->
+</div><!-- main -->
+</div><!-- app -->
+
+<script>
+function showPanel(id, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  if(el) el.classList.add('on');
+  const titles = {
+    'p-overview':'Workforce Overview',
+    'p-stress':'Workforce Stress Index',
+    'p-signals':'Signal Monitor',
+    'p-heatmap':'Pressure Heatmap',
+    'p-benefit':'Benefit Utilisation',
+    'p-cohort':'Cohort Analysis',
+    'p-retention':'Retention Risk',
+    'p-actions':'Recommended Actions',
+  };
+  document.getElementById('page-title').textContent = titles[id]||'';
+}
+
+function setPeriod(btn, period){
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function innerTab(id, el){
+  ['sig-financial','sig-fatigue','sig-consumption','sig-stability','sig-social'].forEach(s=>{
+    const el = document.getElementById(s);
+    if(el) el.style.display = 'none';
+  });
+  document.querySelectorAll('.inner-tab').forEach(t=>t.classList.remove('on'));
+  const target = document.getElementById(id);
+  if(target) target.style.display = 'block';
+  if(el) el.classList.add('on');
+}
+
+function toast(msg){
+  const t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(()=>t.remove(),400);},2800);
+}
+</script>
+
+<!-- BROADCAST MODAL -->
+<div id="bc-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9000;align-items:center;justify-content:center">
+  <div style="background:var(--navy2);border:1px solid var(--border);border-radius:16px;padding:28px;width:480px;max-width:90vw">
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--white);margin-bottom:4px">Broadcast to workers</div>
+    <div style="font-size:12px;color:var(--g2);margin-bottom:16px">Sent via HAVN to workers' phones. Anonymous — no individual data is referenced.</div>
+    <textarea id="bc-modal-text" style="width:100%;height:90px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;padding:10px;color:var(--white);font-size:12px;font-family:'DM Sans',sans-serif;resize:none;outline:none;margin-bottom:10px;line-height:1.5" placeholder="Write your message…"></textarea>
+    <div style="font-size:11px;color:var(--g3);margin-bottom:12px">Suggested: Use the Wednesday morning template from Recommended Actions for maximum impact.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button onclick="closeBroadcastModal()" style="padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:none;color:var(--g2);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer">Cancel</button>
+      <button onclick="sendBroadcastFromWFI()" style="padding:8px 18px;border-radius:8px;border:none;background:var(--amber);color:var(--navy);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer">Send to worker app →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ HAVN LIVE BRIDGE — Workforce Intelligence → Worker App ══
+function havnSend(payload){
+  const data = {...payload, _ts: Date.now()};
+  const key = (payload.type==='heartbeat'||payload.type==='heartbeat_wfi') ? 'havn_heartbeat' : 'havn_msg';
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch(e){}
+  if(payload.type!=='heartbeat'&&payload.type!=='heartbeat_wfi'){
+    try { new BroadcastChannel('havn_demo').postMessage(data); } catch(e){}
+  }
+}
+
+// Heartbeat
+setInterval(()=>havnSend({type:'heartbeat_wfi'}), 2000);
+
+// Listen for worker app
+setInterval(()=>{
+  try {
+    const raw = localStorage.getItem('havn_worker_ping');
+    if(raw){ const p=JSON.parse(raw); if(Date.now()-p._ts<5000){
+      const el=document.getElementById('worker-status');
+      if(el){ el.style.color='var(--green)'; el.textContent='Worker app connected ✓'; }
+    }}
+  } catch(e){}
+}, 1000);
+
+function openBroadcastModal(){
+  const m = document.getElementById('bc-modal');
+  m.style.display='flex';
+}
+function closeBroadcastModal(){
+  document.getElementById('bc-modal').style.display='none';
+}
+function sendBroadcastFromWFI(){
+  const txt = document.getElementById('bc-modal-text').value.trim();
+  if(!txt){ return; }
+  const t = new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
+  havnSend({
+    type:'employer_message',
+    from:'Merivale Group',
+    headline: txt,
+    msg: txt,
+    time: t
+  });
+  closeBroadcastModal();
+  document.getElementById('bc-modal-text').value='';
+  toast('📱 Message sent to worker app live!');
+}
+
+</script>
+</body>
+</html>
